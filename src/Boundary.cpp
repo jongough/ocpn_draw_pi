@@ -67,6 +67,7 @@ Boundary::Boundary() : ODPath()
 
 Boundary::~Boundary()
 {
+    m_BoundaryPointList.m_pBoundaryPointList.clear();
     g_BoundaryList.m_pBoundaryList.remove(this);
 }
 

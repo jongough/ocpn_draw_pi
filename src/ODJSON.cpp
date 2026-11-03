@@ -196,21 +196,21 @@ void ODJSON::ProcessMessage(wxString &message_id, wxString &message_body)
             bFail = true;
         }
 #endif
-DEBUGST("JSON Message: ");
-DEBUGEND(root[wxS("Msg")].AsString());
-
         if(!bFail && root[wxS("Msg")].AsString() == wxS("Version")) {
-            jMsg[wxT("Source")] = wxT("OCPN_DRAW_PI");
-            jMsg[wxT("Msg")] = root[wxT("Msg")];
-            jMsg[wxT("Type")] = wxT("Response");
-            jMsg[wxT("MsgId")] = root[wxT("MsgId")].AsString();
-            jMsg[wxS("Major")] = PLUGIN_VERSION_MAJOR;
-            jMsg[wxS("Minor")] = PLUGIN_VERSION_MINOR;
-            jMsg[wxS("Patch")] = PLUGIN_VERSION_PATCH;
-            jMsg[wxS("Date")] = PLUGIN_VERSION_DATE;
-            writer.Write( jMsg, MsgString );
-            SendPluginMessage( root[wxS("Source")].AsString(), MsgString );
-            return;
+            if(root[wxS("Type")].AsString() == wxS("Request")) {
+                jMsg[wxT("Source")] = wxT("OCPN_DRAW_PI");
+                jMsg[wxT("Msg")] = root[wxT("Msg")];
+                jMsg[wxT("Type")] = wxT("Response");
+                jMsg[wxT("MsgId")] = root[wxT("MsgId")].AsString();
+                jMsg[wxS("Major")] = PLUGIN_VERSION_MAJOR;
+                jMsg[wxS("Minor")] = PLUGIN_VERSION_MINOR;
+                jMsg[wxS("Patch")] = PLUGIN_VERSION_PATCH;
+                jMsg[wxS("Tweak")] = PLUGIN_VERSION_TWEAK;
+                jMsg[wxS("Date")] = PLUGIN_VERSION_DATE;
+                writer.Write( jMsg, MsgString );
+                SendPluginMessage( root[wxT("Source")].AsString(), MsgString );
+                return;
+            }
 
         } else if(!bFail && root[wxS("Msg")].AsString() == wxS("GetAPIAddresses")) {
             if(root[wxS("Type")].AsString() == wxS("Request")) {

@@ -1,3 +1,6 @@
+#ifndef VERSION_H
+#define VERSION_H
+
 #define PLUGIN_NAME ${PROJECT_NAME}
 #define PLUGIN_CATALOG_NAME wxS("opencpn-${PACKAGE_NAME}")
 #define PLUGIN_VERSION_MAJOR ${VERSION_MAJOR}
@@ -14,3 +17,5 @@
 #define OCPN_API_VERSION_MINOR ${OCPN_API_VERSION_MINOR}
 // Include extra version settings if required
 ${EXTRA_VERSION_INFO}
+
+#endif
