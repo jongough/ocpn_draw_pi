@@ -33,6 +33,8 @@ workflows:
               <<: *std-filters
           - build-flatpak-x86-2408:
               <<: *std-filters
+          - build-flatpak-x86-2508:
+              <<: *std-filters
           - build-msvc-wx32-2022:
               <<: *std-filters
           - build-msvc-wx33-win64:
@@ -287,6 +289,23 @@ jobs:
         - FLATPAK_BRANCH: stable
         - CLOUDSMITH_PKG_EXT: gz
         - SDK_VER: 24.08
+        - DEPLOY_USE_ORB: true
+        steps:
+        - checkout
+        - run: chmod a+x ci/*.sh
+        - run:
+            command: bash ci/circleci-build-flatpak.sh
+            no_output_timeout: 30m
+        - deploy-code
+    build-flatpak-x86-2508:
+        machine:
+            image: ubuntu-2404:current
+        environment:
+        - OCPN_TARGET:  flatpak
+        - BUILD_ARCH: x86_64
+        - FLATPAK_BRANCH: stable
+        - CLOUDSMITH_PKG_EXT: gz
+        - SDK_VER: 25.08
         - DEPLOY_USE_ORB: true
         steps:
         - checkout

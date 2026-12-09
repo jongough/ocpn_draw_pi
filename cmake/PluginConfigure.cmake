@@ -729,6 +729,7 @@ if ((NOT OPENGLES_FOUND) AND (NOT QT_ANDROID))
 endif ()
 
 if (NOT QT_ANDROID)
+  message(STATUS "${CMLOC}Looking for widgets")
   # Find wxWidgets here, and the setting get inherited by all plugins. These
   # options can be used to set the linux widgets build type
   set(wxWidgets_USE_DEBUG OFF)
@@ -749,11 +750,12 @@ if (NOT QT_ANDROID)
       string(SUBSTRING $ENV{WX_VER} 2 1 PATCH)
       string(CONCAT WXWIDGETS_FORCE_VERSION ${WXWIDGETS_FORCE_VERSION} "."
         ${PATCH})
-    endif ()
+    endif()
   endif ()
   message(STATUS "${CMLOC}wxWidgets_Version: ${WXWIDGETS_FORCE_VERSION}")
 
   if (WXWIDGETS_FORCE_VERSION)
+    message(STATUS "${CMLOC}Forcing wxWidgets version")
     set(wxWidgets_CONFIG_OPTIONS --version=${WXWIDGETS_FORCE_VERSION})
   endif ()
 
