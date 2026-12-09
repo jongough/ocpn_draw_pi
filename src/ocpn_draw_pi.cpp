@@ -102,7 +102,7 @@ static const long long lNaN = 0xfff8000000000000;
 ocpn_draw_pi            *g_ocpn_draw_pi;
 wxString                *g_ocpn_draw_display_name;
 wxWindow                *g_parent_window;
-PathList                *g_pPathList;
+ODPathList               g_PathList;
 PointMan                *g_pODPointMan;
 bool                    g_bODIsNewLayer;
 int                     g_ODLayerIdx;
@@ -132,11 +132,11 @@ ODPointPropertiesDialogImpl   *g_pODPointPropDialog;
 ODPropertiesDialogImpl  *g_pOCPNDrawPropDialog;
 PILPropertiesDialogImpl *g_PILIndexLinePropDialog;
 ODDRDialogImpl          *g_pODDRDialog;
-BoundaryList            *g_pBoundaryList;
-EBLList                 *g_pEBLList;
-DRList                  *g_pDRList;
-GZList                  *g_pGZList;
-PILList                 *g_pPILList;
+BoundaryList            g_BoundaryList;
+EBLList                 g_EBLList;
+DRList                  g_DRList;
+GZList                  g_GZList;
+PILList                 g_PILList;
 ODPath                  *g_PathToEdit;
 int                     g_PILToEdit;
 ODRolloverWin           *g_pODRolloverWin;
@@ -284,7 +284,7 @@ bool            g_bRestoreLayerVisability;
 bool            g_bLayersLoaded;
 wxString        g_VisibleLayers;
 wxString        g_InvisibleLayers;
-ODLayerList     *g_pLayerList;
+ODLayerList     g_pLayerList;
 int             g_navobjbackups;
 int             g_EdgePanSensitivity;
 int             g_InitialEdgePanSensitivity;
@@ -417,6 +417,7 @@ ocpn_draw_pi::ocpn_draw_pi(void* ppimgr) : opencpn_plugin_118(ppimgr) {
   //    m_pODicons->initialize_images();
 
   m_bRecreateConfig = false;
+
 }
 
 ocpn_draw_pi::~ocpn_draw_pi() {
@@ -496,6 +497,11 @@ int ocpn_draw_pi::Init(void) {
   m_Mode = 0;
   m_numModes = ID_MODE_LAST - 1;
 
+#if OCPN_API_VERSION_MAJOR >= 1 && OCPN_API_VERSION_MINOR >= 21
+  m_host_api = std::move(GetHostApi());
+  m_api_121 = std::dynamic_pointer_cast<HostApi121>(m_host_api);
+#endif
+
   // Adds local language support for the plugin to OCPN
   AddLocaleCatalog(PLUGIN_CATALOG_NAME);
 
@@ -539,14 +545,14 @@ int ocpn_draw_pi::Init(void) {
 
   g_pODJSON = new ODJSON;
   g_pODAPI = new ODAPI;
-  g_pBoundaryList = new BoundaryList;
-  g_pEBLList = new EBLList;
-  g_pDRList = new DRList;
-  g_pGZList = new GZList;
-  g_pPILList = new PILList;
-  g_pPathList = new PathList;
+  std::list<Boundary *> g_BoundaryList;
+  std::list<EBL *> g_EBLList;
+  std::list<DR *> g_DRList;
+  std::list<GZ *> g_GZList;
+  std::list<PIL *> g_PILList;
+  std::list<ODPath *> g_PathList;
   //    Layers
-  g_pLayerList = new ODLayerList;
+  g_pLayerList.m_pODLayerList.clear();
 
   if (m_bLOGShowIcon) {
 #ifdef ODraw_USE_SVG
@@ -835,6 +841,7 @@ int ocpn_draw_pi::Init(void) {
 }
 
 void ocpn_draw_pi::LateInit(void) {
+  g_pODPointMan->ProcessOCPNIcons();
   SendPluginMessage(wxS("OCPN_DRAW_PI_READY_FOR_REQUESTS"), wxS("TRUE"));
   return;
 }
@@ -962,8 +969,8 @@ bool ocpn_draw_pi::DeInit(void) {
   }
 
   g_pODConfig->m_bSkipChangeSetUpdate = true;
-  g_pPathMan->DeleteAllPaths();
-  g_pODPointMan->DeleteAllODPoints(false);
+  //g_pPathMan->DeleteAllPaths();
+  //g_pODPointMan->DeleteAllODPoints(false);
 
   if (g_pGZMan) delete g_pGZMan;
   g_pGZMan = NULL;
@@ -989,18 +996,12 @@ bool ocpn_draw_pi::DeInit(void) {
   g_pODJSON = NULL;
   if (g_pODAPI) delete g_pODAPI;
   g_pODAPI = NULL;
-  if (g_pBoundaryList) delete g_pBoundaryList;
-  g_pBoundaryList = NULL;
-  if (g_pEBLList) delete g_pEBLList;
-  g_pEBLList = NULL;
-  if (g_pGZList) delete g_pGZList;
-  g_pGZList = NULL;
-  if (g_pPILList) delete g_pPILList;
-  g_pPILList = NULL;
-  if (g_pPathList) delete g_pPathList;
-  g_pPathList = NULL;
-  if (g_pLayerList) delete g_pLayerList;
-  g_pLayerList = NULL;
+  if (g_BoundaryList.m_pBoundaryList.size() > 0) g_BoundaryList.m_pBoundaryList.clear();
+  if (g_EBLList.m_pEBLList.size() > 0) g_EBLList.m_pEBLList.clear();
+  if (g_GZList.m_pGZList.size() > 0) g_GZList.m_pGZList.clear();
+  if (g_PILList.m_pPILList.size() > 0) g_PILList.m_pPILList.clear();
+  if (g_PathList.m_pODPathList.size() > 0) g_PathList.m_pODPathList.clear();
+  if (g_pLayerList.m_pODLayerList.size() > 0) g_pLayerList.m_pODLayerList.clear();
 
   shutdown(false);
 
@@ -1145,7 +1146,7 @@ void ocpn_draw_pi::SetPositionFixEx(PlugIn_Position_Fix_Ex& pfix) {
   if (g_pfFix.valid && (g_pfFix.Lat != pfix.Lat || g_pfFix.Lon != pfix.Lon ||
                         (g_pfFix.Cog != pfix.Cog && !wxIsNaN(pfix.Cog)) ||
                         (g_pfFix.Hdt != pfix.Hdt && !wxIsNaN(pfix.Hdt))))
-    l_bBoatChange = true;
+    l_bBoatChange = false;
 
   g_pfFix.Lat = pfix.Lat;
   g_pfFix.Lon = pfix.Lon;
@@ -1184,39 +1185,38 @@ void ocpn_draw_pi::SetPositionFixEx(PlugIn_Position_Fix_Ex& pfix) {
   }
 
   if (l_bBoatChange) {
-    wxEBLListNode* EBLnode = g_pEBLList->GetFirst();
-    for (size_t i = 0; i < g_pEBLList->GetCount(); i++) {
-      EBL* ebl = (EBL*)EBLnode->GetData();
-      if (ebl->m_bCentreOnBoat) {
-        bool l_bSaveUpdatesState = ebl->m_bSaveUpdates;
-        ebl->m_bSaveUpdates = false;
-        ebl->CentreOnBoat(true);
-        ebl->m_bSaveUpdates = l_bSaveUpdatesState;
-      }
-      EBLnode = EBLnode->GetNext();
+    if(g_EBLList.m_pEBLList.size() > 0) {
+        for(std::list<EBL *>::iterator it = g_EBLList.m_pEBLList.begin(); it != g_EBLList.m_pEBLList.end(); ++it) {
+            EBL* l_pebl = *it;
+            if (l_pebl->m_bCentreOnBoat) {
+                bool l_bSaveUpdatesState = l_pebl->m_bSaveUpdates;
+                l_pebl->m_bSaveUpdates = false;
+                l_pebl->CentreOnBoat(true);
+                l_pebl->m_bSaveUpdates = l_bSaveUpdatesState;
+            }
+        }
     }
 
-    wxGZListNode* GZnode = g_pGZList->GetFirst();
-    for (size_t i = 0; i < g_pGZList->GetCount(); i++) {
-      GZ* gz = (GZ*)GZnode->GetData();
-      bool l_bSaveUpdatesState = gz->m_bSaveUpdates;
-      gz->m_bSaveUpdates = false;
-      gz->UpdateGZ();
-      gz->m_bSaveUpdates = l_bSaveUpdatesState;
-
-      GZnode = GZnode->GetNext();
+    if(g_GZList.m_pGZList.size() > 0) {
+        for(std::list<GZ *>::iterator it = g_GZList.m_pGZList.begin(); it != g_GZList.m_pGZList.end(); ++it) {
+        GZ* gz = *it;
+        bool l_bSaveUpdatesState = gz->m_bSaveUpdates;
+        gz->m_bSaveUpdates = false;
+        gz->UpdateGZ();
+        gz->m_bSaveUpdates = l_bSaveUpdatesState;
+        }
     }
 
-    wxPILListNode* PILnode = g_pPILList->GetFirst();
-    for (size_t i = 0; i < g_pPILList->GetCount(); i++) {
-      PIL* pil = (PIL*)PILnode->GetData();
-      if (pil->m_bCentreOnBoat) {
-        bool l_bSaveUpdatesState = pil->m_bSaveUpdates;
-        pil->m_bSaveUpdates = false;
-        pil->CentreOnBoat(true);
-        pil->m_bSaveUpdates = l_bSaveUpdatesState;
-      }
-      PILnode = PILnode->GetNext();
+    if(g_PILList.m_pPILList.size() > 0) {
+        for(std::list<PIL *>::iterator it = g_PILList.m_pPILList.begin(); it != g_PILList.m_pPILList.end(); ++it) {
+            PIL* pil = *it;
+            if (pil->m_bCentreOnBoat) {
+                bool l_bSaveUpdatesState = pil->m_bSaveUpdates;
+                pil->m_bSaveUpdates = false;
+                pil->CentreOnBoat(true);
+                pil->m_bSaveUpdates = l_bSaveUpdatesState;
+            }
+        }
     }
   }
 }
@@ -1772,11 +1772,8 @@ void ocpn_draw_pi::SaveConfig() {
       }
       if (g_bLayersLoaded) {
         wxString vis, invis, visnames, invisnames;
-        ODLayerList::iterator it;
-        int index = 0;
-        for (it = (*g_pLayerList).begin(); it != (*g_pLayerList).end();
-             ++it, ++index) {
-          ODLayer* lay = (ODLayer*)(*it);
+        for(std::list<ODLayer *>::iterator it = g_pLayerList.m_pODLayerList.begin(); it != g_pLayerList.m_pODLayerList.end(); ++it) {
+          ODLayer* lay = *it;
           if (lay->IsVisible())
             vis += (lay->m_LayerName) + _T(";");
           else
@@ -2388,14 +2385,11 @@ bool ocpn_draw_pi::KeyboardEventHook(wxKeyEvent& event) {
           g_pODToolbar->GetPosition(&g_iToolbarPosX, &g_iToolbarPosY);
           if (g_iDisplayToolbar != ID_DISPLAY_ALWAYS) g_pODToolbar->Hide();
 
-          if (!m_pBoundaryList.empty()) {
-            std::list<Boundary*>::iterator it = m_pBoundaryList.begin();
-            while (it != m_pBoundaryList.end()) {
+          if(m_BoundaryList.m_pBoundaryList.size() == 0) {
+            for(std::list<Boundary *>::iterator it = m_BoundaryList.m_pBoundaryList.begin(); it != m_BoundaryList.m_pBoundaryList.end(); ++it) {
               (*it)->m_bPathPropertiesBlink = false;
-              ++it;
             }
-
-            m_pBoundaryList.clear();
+            m_BoundaryList.m_pBoundaryList.clear();
           }
         }
         break;
@@ -2617,13 +2611,13 @@ bool ocpn_draw_pi::MouseEventHook(wxMouseEvent& event) {
           if (m_pSelectedPath->m_sTypeString == wxT("Boundary")) {
             m_pSelectedBoundary = (Boundary*)m_pSelectedPath;
             if (event.ControlDown()) {
-              std::list<Boundary*>::iterator it = m_pBoundaryList.begin();
-              while (it != m_pBoundaryList.end()) {
+              std::list<Boundary *>::iterator it_current;
+              for(std::list<Boundary*>::iterator it = m_BoundaryList.m_pBoundaryList.begin(); it != m_BoundaryList.m_pBoundaryList.end(); ++it) {
                 if (*it == m_pSelectedBoundary) break;
-                ++it;
+                it_current = it;
               }
-              if (it == m_pBoundaryList.end()) {
-                m_pBoundaryList.push_back(m_pSelectedBoundary);
+              if (it_current == m_BoundaryList.m_pBoundaryList.end()) {
+                g_BoundaryList.m_pBoundaryList.push_back(m_pSelectedBoundary);
                 m_pSelectedBoundary->m_bPathPropertiesBlink = true;
               }
             }
@@ -2669,14 +2663,12 @@ bool ocpn_draw_pi::MouseEventHook(wxMouseEvent& event) {
         bRefresh = TRUE;
         bret = FALSE;
       }
-    } else if (!m_pBoundaryList.empty()) {
-      std::list<Boundary*>::iterator it = m_pBoundaryList.begin();
-      while (it != m_pBoundaryList.end()) {
+    } else if (!m_BoundaryList.m_pBoundaryList.empty()) {
+      for(std::list<Boundary*>::iterator it = m_BoundaryList.m_pBoundaryList.begin(); it != m_BoundaryList.m_pBoundaryList.end(); ++it) {
         (*it)->m_bPathPropertiesBlink = false;
-        ++it;
       }
 
-      m_pBoundaryList.clear();
+      m_BoundaryList.m_pBoundaryList.clear();
     }
   }
 
@@ -2784,34 +2776,22 @@ bool ocpn_draw_pi::MouseEventHook(wxMouseEvent& event) {
           g_pODConfig->UpdatePath(m_pSelectedPath);
         g_pODConfig->m_bSkipChangeSetUpdate = prev_bskip;
 
-        if (m_pSelectedPath->m_pODPointList) {
-          for (unsigned int ip = 0;
-               ip < m_pSelectedPath->m_pODPointList->GetCount(); ip++) {
-            ODPath* pp = (ODPath*)m_pSelectedPath->m_pODPointList->Item(ip);
-            if (g_pPathMan->IsPathValid(pp)) {
-              pp->FinalizeForRendering();
-              pp->UpdateSegmentDistances();
-              pp->m_bIsBeingEdited = false;
+        if (g_pPathMan->IsPathValid(m_pSelectedPath)) {
+            m_pSelectedPath->FinalizeForRendering();
+            m_pSelectedPath->UpdateSegmentDistances();
+            m_pSelectedPath->m_bIsBeingEdited = false;
 
-              g_pODConfig->UpdatePath(pp);
+            g_pODConfig->UpdatePath(m_pSelectedPath);
 
-              pp->SetHiLite(0);
-            }
-          }
-          bRefresh = TRUE;
+            m_pSelectedPath->SetHiLite(0);
         }
+        bRefresh = TRUE;
 
         //    Update the PathProperties Dialog, if currently shown
         if ((NULL != g_pODPathPropDialog) && (g_pODPathPropDialog->IsShown())) {
-          if (m_pSelectedPath->m_pODPointList) {
-            for (unsigned int ip = 0;
-                 ip < m_pSelectedPath->m_pODPointList->GetCount(); ip++) {
-              ODPath* pp = (ODPath*)m_pSelectedPath->m_pODPointList->Item(ip);
-              if (g_pPathMan->IsPathValid(pp)) {
-                g_pODPathPropDialog->SetPathAndUpdate(pp, true);
-              }
+            if (g_pPathMan->IsPathValid(m_pSelectedPath)) {
+            g_pODPathPropDialog->SetPathAndUpdate(m_pSelectedPath, true);
             }
-          }
         }
 
         // m_pSelectedPath->m_bPtIsSelected = false;
@@ -2866,14 +2846,10 @@ bool ocpn_draw_pi::MouseEventHook(wxMouseEvent& event) {
 
   if (event.Dragging()) {
     if (event.LeftIsDown()) {
-      if (!m_pBoundaryList.empty()) {
-        std::list<Boundary*>::iterator it = m_pBoundaryList.begin();
-        while (it != m_pBoundaryList.end()) {
+        for(std::list<Boundary*>::iterator it = m_BoundaryList.m_pBoundaryList.begin(); it != m_BoundaryList.m_pBoundaryList.end(); ++it) {
           (*it)->m_bPathPropertiesBlink = false;
-          ++it;
         }
-        m_pBoundaryList.clear();
-      }
+        m_BoundaryList.m_pBoundaryList.clear();
       if (nBoundary_State > 0 || nPoint_State > 0)
         bret = true;
       else if (m_pFoundODPoint && (m_iEditMode == ID_PATH_MENU_MOVE_POINT ||
@@ -3140,11 +3116,11 @@ bool ocpn_draw_pi::MouseEventHook(wxMouseEvent& event) {
       bFullRefresh = TRUE;
       m_drawing_canvas_index = -1;
       bret = TRUE;
-    } else if (m_pBoundaryList.size() > 0) {
+    } else if (m_BoundaryList.m_pBoundaryList.size() > 0) {
       g_ODEventHandler->SetWindow(m_parent_window);
-      g_ODEventHandler->SetBoundaryList(m_pBoundaryList);
+      g_ODEventHandler->SetBoundaryList(g_BoundaryList.m_pBoundaryList);
       g_ODEventHandler->PopupMenu(SELTYPE_BOUNDARYLIST);
-      m_pBoundaryList.clear();
+      m_BoundaryList.m_pBoundaryList.clear();
       bRefresh = TRUE;
       bret = true;
     } else if (nBoundary_State == 0 && nPoint_State == 0 &&
@@ -3193,19 +3169,19 @@ bool ocpn_draw_pi::MouseEventHook(wxMouseEvent& event) {
   if (!b_start_rollover && !m_bPathEditing && !bRefresh) {
     ODSelectableItemList SelList = g_pODSelect->FindSelectionList(
         m_cursor_lat, m_cursor_lon, SELTYPE_PATHSEGMENT);
-    wxODSelectableItemListNode* node = SelList.GetFirst();
-    while (node) {
-      ODSelectItem* pFindSel = node->GetData();
+    if(SelList.m_pSelectItem.size() != 0 ) {
+        for(std::list<ODSelectItem *>::iterator it = SelList.m_pSelectItem.begin(); it != SelList.m_pSelectItem.end(); ++it) {
+        ODSelectItem* pFindSel = *it;
 
-      ODPath* pp = (ODPath*)pFindSel->m_pData3;  // candidate
+        ODPath* pp = (ODPath*)pFindSel->m_pData3;  // candidate
 
-      if (pp && pp->IsVisible()) {
-        b_start_rollover = true;
-        bRefresh = true;
-        break;
-      }
-      node = node->GetNext();
-    }  // while
+        if (pp && pp->IsVisible()) {
+            b_start_rollover = true;
+            bRefresh = true;
+            break;
+        }
+        }  // while
+    }
   }
 
   if (b_start_rollover)
@@ -3244,15 +3220,13 @@ void ocpn_draw_pi::FindSelectedObject() {
     // There is at least one OCPNpoint, so get the whole list
     ODSelectableItemList SelList =
         g_pODSelect->FindSelectionList(slat, slon, SELTYPE_ODPOINT);
-    wxODSelectableItemListNode* node = SelList.GetFirst();
-    while (node) {
-      ODSelectItem* pFindSel = node->GetData();
+    for(std::list<ODSelectItem *>::iterator it = SelList.m_pSelectItem.begin(); it != SelList.m_pSelectItem.end(); ++it) {
+      ODSelectItem* pFindSel = *it;
 
       ODPoint* pop = (ODPoint*)pFindSel->m_pData1;  // candidate
       if ((pop->m_sTypeString == wxT("EBL Point") &&
            pop->m_ODPointName == _("Boat")) ||
           !pop->m_bIsVisible) {
-        node = node->GetNext();
         continue;
       }
 
@@ -3303,8 +3277,6 @@ void ocpn_draw_pi::FindSelectedObject() {
 
         delete ppath_array;
       }
-
-      node = node->GetNext();
     }
 
     //      Now choose the "best" selections
@@ -3350,9 +3322,8 @@ void ocpn_draw_pi::FindSelectedObject() {
     if (NULL == m_pSelectedPath)  // the case where a segment only is selected
     {
       //  Choose the first visible path containing segment in the list
-      wxODSelectableItemListNode* node = SelList.GetFirst();
-      while (node) {
-        ODSelectItem* pFindSel = node->GetData();
+      for(std::list<ODSelectItem *>::iterator it = SelList.m_pSelectItem.begin(); it != SelList.m_pSelectItem.end(); ++it) {
+        ODSelectItem* pFindSel = *it;
 
         ODPath* pp = (ODPath*)pFindSel->m_pData3;
         if (pp->IsVisible()) {
@@ -3360,7 +3331,6 @@ void ocpn_draw_pi::FindSelectedObject() {
           pFindPathSeg = pFindSel;
           break;
         }
-        node = node->GetNext();
       }
     }
 
@@ -3584,8 +3554,7 @@ void ocpn_draw_pi::RenderPathLegs(piDC& dc) {
     wxPoint boatpoint, l_cursorPoint;
     GetCanvasPixLL(&g_VP, &l_cursorPoint, m_cursor_lat, m_cursor_lon);
     if (m_bEBLMoveOrigin) {
-      ODPoint* tp =
-          (ODPoint*)m_pSelectedEBL->m_pODPointList->GetLast()->GetData();
+      ODPoint* tp = (ODPoint*)m_pSelectedEBL->m_ODPointList.m_pODPoint.back();
       GetCanvasPixLL(&g_VP, &boatpoint, tp->m_lat, tp->m_lon);
       DistanceBearingMercator_Plugin(m_cursor_lat, m_cursor_lon, tp->m_lat,
                                      tp->m_lon, &brg, &dist);
@@ -3602,22 +3571,23 @@ void ocpn_draw_pi::RenderPathLegs(piDC& dc) {
   } else if (m_pSelectedPIL && (nPIL_State > 0 || m_bEBLMoveOrigin)) {
     PIL* pil = new PIL();
     double brg, dist;
-    wxPoint boatpoint;
+    wxPoint boatpoint, cursorpoint;
     if (m_bEBLMoveOrigin) {
-      ODPoint* tp =
-          (ODPoint*)m_pSelectedPIL->m_pODPointList->GetLast()->GetData();
-      GetCanvasPixLL(&g_VP, &boatpoint, tp->m_lat, tp->m_lon);
+      ODPoint* tp = (ODPoint*)m_pSelectedPIL->m_ODPointList.m_pODPoint.back();
       DistanceBearingMercator_Plugin(m_cursor_lat, m_cursor_lon, tp->m_lat,
                                      tp->m_lon, &brg, &dist);
+      GetCanvasPixLL(&g_VP, &boatpoint, tp->m_lat, tp->m_lon);
+      GetCanvasPixLL(&g_VP, &cursorpoint, m_cursor_lat, m_cursor_lon);
       pil->DrawSegment(dc, &boatpoint, &m_cursorPoint, m_VP, false);
     } else {
       GetCanvasPixLL(&g_VP, &boatpoint, g_pfFix.Lat, g_pfFix.Lon);
       DistanceBearingMercator_Plugin(m_cursor_lat, m_cursor_lon, g_pfFix.Lat,
                                      g_pfFix.Lon, &brg, &dist);
-      pil->DrawSegment(dc, &boatpoint, &m_cursorPoint, m_VP, false);
+      GetCanvasPixLL(&g_VP, &cursorpoint, m_cursor_lat, m_cursor_lon);
+      pil->DrawSegment(dc, &boatpoint, &cursorpoint, m_VP, false);
     }
-    wxString info = CreateExtraPathLegInfo(dc, pil, brg, dist, m_cursorPoint);
-    if (info.length() > 0) RenderExtraPathLegInfo(dc, m_cursorPoint, info);
+    wxString info = CreateExtraPathLegInfo(dc, pil, brg, dist, cursorpoint);
+    if (info.length() > 0) RenderExtraPathLegInfo(dc, cursorpoint, info);
     delete pil;
   } else if (nGZ_State > 0) {
     // draw line from boat to cursor
@@ -3645,8 +3615,8 @@ void ocpn_draw_pi::RenderPathLegs(piDC& dc) {
       GZ* gz = new GZ();
       // get x, y of first point on first line
       GetCanvasPixLL(&g_VP, &l_l1p1,
-                     m_pMouseGZ->m_pODPointList->GetFirst()->GetData()->m_lat,
-                     m_pMouseGZ->m_pODPointList->GetFirst()->GetData()->m_lon);
+                     m_pMouseGZ->m_ODPointList.m_pODPoint.front()->m_lat,
+                     m_pMouseGZ->m_ODPointList.m_pODPoint.front()->m_lon);
       // get x, y of second point on first line
       PositionBearingDistanceMercator_Plugin(g_pfFix.Lat, g_pfFix.Lon,
                                              m_pMouseGZ->m_dFirstLineDirection,
@@ -3737,7 +3707,7 @@ wxString ocpn_draw_pi::CreateExtraPathLegInfo(piDC& dc, ODPath* path,
   int w, h;
   int xp, yp;
   int hilite_offset = 3;
-#ifdef __WXMAC__
+#ifdef __WXOSX__
   wxScreenDC sdc;
   sdc.GetTextExtent(pathInfo, &w, &h, NULL, NULL, dFont);
 #else
@@ -3747,6 +3717,9 @@ wxString ocpn_draw_pi::CreateExtraPathLegInfo(piDC& dc, ODPath* path,
 #ifdef __WXMSW__
   w *= g_dOCPN_DisplayScaleFactor;
   h *= g_dOCPN_DisplayScaleFactor;
+#else
+  w /= g_dOCPN_DisplayScaleFactor,
+  h /= g_dOCPN_DisplayScaleFactor;
 #endif
 
   xp = ref_point.x - w;
@@ -3785,7 +3758,7 @@ void ocpn_draw_pi::RenderExtraPathLegInfo(piDC& dc, wxPoint ref_point,
   int w, h;
   int xp, yp;
   int hilite_offset = 3;
-#ifdef __WXMAC__
+#ifdef __WXOSX__
   wxScreenDC sdc;
   sdc.GetTextExtent(s, &w, &h, NULL, NULL, dFont);
 #else
@@ -3868,10 +3841,9 @@ void ocpn_draw_pi::FinishBoundary(void) {
 }
 
 void ocpn_draw_pi::DrawAllPathsInBBox(piDC& dc, LLBBox& BltBBox) {
-  wxPathListNode* pnode = g_pPathList->GetFirst();
-  while (pnode) {
+  for(std::list<ODPath *>::iterator it = g_PathList.m_pODPathList.begin(); it != g_PathList.m_pODPathList.end(); ++it) {
     bool b_run = false;
-    ODPath* pPath = pnode->GetData();
+    ODPath* pPath = *it;
     ODPath* pPathDraw = NULL;
     Boundary* pBoundaryDraw = NULL;
     EBL* pEBLDraw = NULL;
@@ -3912,10 +3884,8 @@ void ocpn_draw_pi::DrawAllPathsInBBox(piDC& dc, LLBBox& BltBBox) {
           !m_pSelectedEBL->m_bAlwaysShowInfo) {
         double brg, dist;
         wxPoint destPoint;
-        ODPoint* pStartPoint =
-            m_pSelectedEBL->m_pODPointList->GetFirst()->GetData();
-        ODPoint* pEndPoint =
-            m_pSelectedEBL->m_pODPointList->GetLast()->GetData();
+        ODPoint* pStartPoint = m_pSelectedEBL->m_ODPointList.m_pODPoint.front();
+        ODPoint* pEndPoint =  m_pSelectedEBL->m_ODPointList.m_pODPoint.back();
         DistanceBearingMercator_Plugin(pEndPoint->m_lat, pEndPoint->m_lon,
                                        pStartPoint->m_lat, pStartPoint->m_lon,
                                        &brg, &dist);
@@ -3948,7 +3918,6 @@ void ocpn_draw_pi::DrawAllPathsInBBox(piDC& dc, LLBBox& BltBBox) {
         if (info.length() > 0) RenderExtraPathLegInfo(dc, m_cursorPoint, info);
       }
     }
-    pnode = pnode->GetNext();
   }
 }
 
@@ -3956,14 +3925,12 @@ void ocpn_draw_pi::DrawAllODPointsInBBox(piDC& dc, LLBBox& BltBBox) {
   //        wxBoundingBox bbx;
   if (!g_pODPointMan) return;
 
-  wxODPointListNode* node = g_pODPointMan->GetODPointList()->GetFirst();
-  while (node) {
-    ODPoint* pOP = node->GetData();
-    if (node->GetData()->m_sTypeString == _T("Boundary Point"))
-      pOP = (BoundaryPoint*)node->GetData();
+  for(std::list<ODPoint *>::iterator it = g_pODPointMan->GetODPointList()->m_pODPoint.begin(); it != g_pODPointMan->GetODPointList()->m_pODPoint.end(); ++it) {
+    ODPoint* pOP = *it;
+    if (pOP->m_sTypeString == _T("Boundary Point"))
+      pOP = (BoundaryPoint*)pOP;
     if (pOP) {
       if (pOP->m_bIsInPath) {
-        node = node->GetNext();
         continue;
       } else {
         if (!pOP->m_bShowODPointRangeRings) {
@@ -3973,8 +3940,6 @@ void ocpn_draw_pi::DrawAllODPointsInBBox(piDC& dc, LLBBox& BltBBox) {
         }
       }
     }
-
-    node = node->GetNext();
   }
 }
 
@@ -4124,8 +4089,8 @@ bool ocpn_draw_pi::CreateBoundaryLeftClick(wxMouseEvent& event) {
 
   if (nBoundary_State == 1) {
     m_pMouseBoundary = new Boundary();
-    g_pBoundaryList->Append(m_pMouseBoundary);
-    g_pPathList->Append(m_pMouseBoundary);
+    g_BoundaryList.m_pBoundaryList.push_back(m_pMouseBoundary);
+    g_PathList.m_pODPathList.push_back(m_pMouseBoundary);
     m_pMouseBoundary->m_width = g_BoundaryLineWidth;
     m_pMouseBoundary->m_style = g_BoundaryLineStyle;
     r_rband.x = g_cursor_x;
@@ -4305,10 +4270,10 @@ bool ocpn_draw_pi::CreateEBLLeftClick(wxMouseEvent& event) {
   rlon = m_cursor_lon;
 
   m_pMouseEBL = new EBL();
-  g_pEBLList->Append(m_pMouseEBL);
-  g_pPathList->Append(m_pMouseEBL);
+  g_EBLList.m_pEBLList.push_back(m_pMouseEBL);
+  g_PathList.m_pODPathList.push_back(m_pMouseEBL);
   m_pMouseEBL->m_PathNameString << _("EBL") << _T(" ")
-                                << g_pEBLList->GetCount();
+                                << g_EBLList.m_pEBLList.size();
   m_dStartLat = g_pfFix.Lat;
   m_dStartLon = g_pfFix.Lon;
 
@@ -4397,8 +4362,8 @@ bool ocpn_draw_pi::CreateGZLeftClick(wxMouseEvent& event) {
 
   if (nGZ_State & 1) {
     m_pMouseGZ = new GZ();
-    g_pGZList->Append(m_pMouseGZ);
-    g_pPathList->Append(m_pMouseGZ);
+    g_GZList.m_pGZList.push_back(m_pMouseGZ);
+    g_PathList.m_pODPathList.push_back(m_pMouseGZ);
     m_pMouseGZ->m_PathNameString << _("GZ") << _T(" ") << ++g_iGZMaxNum;
     m_pMouseGZ->m_dCentreLat = g_pfFix.Lat;
     m_pMouseGZ->m_dCentreLon = g_pfFix.Lon;
@@ -4501,10 +4466,10 @@ bool ocpn_draw_pi::CreatePILLeftClick(wxMouseEvent& event) {
   rlon = m_cursor_lon;
 
   m_pMousePIL = new PIL();
-  g_pPILList->Append(m_pMousePIL);
-  g_pPathList->Append(m_pMousePIL);
+  g_PILList.m_pPILList.push_back(m_pMousePIL);
+  g_PathList.m_pODPathList.push_back(m_pMousePIL);
   m_pMousePIL->m_PathNameString << _("PIL") << _T(" ")
-                                << g_pPILList->GetCount();
+                                << g_PILList.m_pPILList.size();
   m_dStartLat = g_pfFix.Lat;
   m_dStartLon = g_pfFix.Lon;
 
@@ -4575,9 +4540,8 @@ void ocpn_draw_pi::appendOSDirSlash(wxString* pString) {
 }
 
 void ocpn_draw_pi::DrawAllPathsAndODPoints(PlugIn_ViewPort& pivp) {
-  for (wxPathListNode* node = g_pPathList->GetFirst(); node;
-       node = node->GetNext()) {
-    ODPath* pTempPath = node->GetData();
+  for(std::list<ODPath *>::iterator it = g_PathList.m_pODPathList.begin(); it != g_PathList.m_pODPathList.end(); ++it) {
+    ODPath* pTempPath = *it;
     if (!pTempPath) continue;
     if ((pTempPath->m_bIsBeingEdited || pTempPath->m_bIsBeingCreated) &&
         m_mouse_canvas_index != m_current_canvas_index) {
@@ -4590,6 +4554,7 @@ void ocpn_draw_pi::DrawAllPathsAndODPoints(PlugIn_ViewPort& pivp) {
     DR* pDRDraw = NULL;
     GZ* pGZDraw = NULL;
     PIL* pPILDraw = NULL;
+
     {
       if (pTempPath->m_sTypeString == wxT("Boundary")) {
         pBoundaryDraw = (Boundary*)pTempPath;
@@ -4644,19 +4609,23 @@ void ocpn_draw_pi::DrawAllPathsAndODPoints(PlugIn_ViewPort& pivp) {
       piDC dc;
       double brg, dist;
       wxPoint destPoint;
+      wxPoint mouse_cursor;
       ODPoint* pStartPoint =
-          m_pSelectedEBL->m_pODPointList->GetFirst()->GetData();
-      ODPoint* pEndPoint = m_pSelectedEBL->m_pODPointList->GetLast()->GetData();
+          m_pSelectedEBL->m_ODPointList.m_pODPoint.front();
+      ODPoint* pEndPoint = m_pSelectedEBL->m_ODPointList.m_pODPoint.back();
       DistanceBearingMercator_Plugin(pEndPoint->m_lat, pEndPoint->m_lon,
                                      pStartPoint->m_lat, pStartPoint->m_lon,
                                      &brg, &dist);
       GetCanvasPixLL(&m_VP, &destPoint, pEndPoint->m_lat, pEndPoint->m_lon);
+      GetCanvasPixLL(&m_VP, &mouse_cursor, m_cursor_lat, m_cursor_lon);
       wxString info =
-          CreateExtraPathLegInfo(dc, m_pSelectedEBL, brg, dist, destPoint);
-      if (info.length() > 0) RenderExtraPathLegInfo(dc, destPoint, info);
-    } else if (pPathDraw == m_pSelectedPIL && m_bPathEditing) {
+          CreateExtraPathLegInfo(dc, m_pSelectedEBL, brg, dist, mouse_cursor);
+      if (info.length() > 0) RenderExtraPathLegInfo(dc, mouse_cursor, info);
+    } else if (pPathDraw == m_pSelectedPIL && (m_bODPointEditing || m_bPathEditing)) {
       piDC dc;
       wxString info;
+      wxPoint mouse_cursor;
+      GetCanvasPixLL(&g_VP, &mouse_cursor, m_cursor_lat, m_cursor_lon);
       if (m_iEditMode == ID_PIL_MENU_MOVE_INDEX_LINE) {
         std::list<PILLINE>::iterator it = m_pSelectedPIL->m_PilLineList.begin();
         while (it != m_pSelectedPIL->m_PilLineList.end()) {
@@ -4666,14 +4635,14 @@ void ocpn_draw_pi::DrawAllPathsAndODPoints(PlugIn_ViewPort& pivp) {
         if (it != m_pSelectedPIL->m_PilLineList.end()) {
           info = CreateExtraPathLegInfo(dc, m_pSelectedPIL,
                                         m_pSelectedPIL->m_dEBLAngle,
-                                        it->dOffset, m_cursorPoint);
+                                        it->dOffset, mouse_cursor);
         }
       } else
         info = CreateExtraPathLegInfo(dc, m_pSelectedPIL,
                                       m_pSelectedPIL->m_dEBLAngle,
-                                      m_pSelectedPIL->m_dLength, m_cursorPoint);
+                                      m_pSelectedPIL->m_dLength, mouse_cursor);
 
-      if (info.length() > 0) RenderExtraPathLegInfo(dc, m_cursorPoint, info);
+      if (info.length() > 0) RenderExtraPathLegInfo(dc, mouse_cursor, info);
     }
   }
 
@@ -4682,9 +4651,8 @@ void ocpn_draw_pi::DrawAllPathsAndODPoints(PlugIn_ViewPort& pivp) {
     LLBBox llbb;
     llbb.Set(pivp.lat_min, pivp.lon_min, pivp.lat_max, pivp.lon_max);
 
-    for (wxODPointListNode* pnode = g_pODPointMan->GetODPointList()->GetFirst();
-         pnode; pnode = pnode->GetNext()) {
-      ODPoint* pOP = pnode->GetData();
+    for(std::list<ODPoint *>::iterator it = g_pODPointMan->GetODPointList()->m_pODPoint.begin(); it != g_pODPointMan->GetODPointList()->m_pODPoint.end(); ++it) {
+      ODPoint* pOP = *it;
       if (pOP->m_bIsInPath) continue;
       if (!pOP->m_bShowODPointRangeRings ||
           (pOP->m_bShowODPointRangeRings &&
@@ -5014,3 +4982,5 @@ void ocpn_draw_pi::ODRequestRefresh(int canvas_index, bool bFullRefresh) {
     }
   }
 }
+
+

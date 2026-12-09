@@ -30,6 +30,7 @@
 #endif //precompiled headers
 
 #include "ODIconCombo.h"
+#include "ocpn_draw_pi.h"
 #include "ocpn_plugin.h"
 
 #include <wx/listimpl.cpp>
@@ -38,7 +39,6 @@
 #include <wx/gdicmn.h>
 
 
-WX_DEFINE_LIST(BitmapList);
 WX_DEFINE_OBJARRAY(ArrayOfBitmaps);
 
 ODIconCombo::ODIconCombo (wxWindow* parent, wxWindowID id, const wxString& value,

@@ -163,10 +163,12 @@ typedef void (*_GLUfuncptr)();
 
 #include "wxWTranslateCatalog.h"
 #include <cstdint>
-using std::int32_t;
+#include <stdint.h>
+#include <inttypes.h>
 #include "ocpn_plugin.h"
 #include "globals.h"
 #include "ODUndo.h"
+#include "Boundary.h"
 #include "ODPoint.h"
 #include "ODConfig.h"
 #include "ODRolloverWin.h"
@@ -183,7 +185,6 @@ using std::int32_t;
 #include <wx/splitter.h>
 #include <wx/fileconf.h>
 #include <wx/dynarray.h>
-#include <list>
 
 
 //----------------------------------------------------------------------------------------------------------
@@ -344,8 +345,9 @@ enum {
 
 class Boundary;
 class BoundaryProp;
-class Boundarylist;
+class BoundaryList;
 class EBL;
+class EBLList;
 class DR;
 class GZ;
 class PIL;
@@ -393,8 +395,6 @@ public:
     bool            m_bGZEditing;
     int             m_iEditMode;
 
-
-
     //    The required PlugIn Methods
     int Init(void);
     bool DeInit(void);
@@ -425,7 +425,6 @@ public:
     //    The required override PlugIn Methods
     //     bool RenderOverlay(wxMemoryDC *pmdc, PlugIn_ViewPort *vp);
     //      void SetCursorLatLon(double lat, double lon);
-
 
     void SetDefaults(void);
     int GetToolbarToolCount(void);
@@ -552,6 +551,11 @@ public:
 
     int         m_drawing_canvas_index;
 
+#if OCPN_API_VERSION_MAJOR >= 1 && OCPN_API_VERSION_MINOR >= 21
+    std::shared_ptr<HostApi> m_host_api;
+    std::shared_ptr<HostApi121> m_api_121;
+#endif
+
 private:
     void    OnTimer(wxTimerEvent& ev);
 
@@ -618,8 +622,7 @@ private:
     int         m_mouse_canvas_index;
     int         m_current_canvas_index;
 
-    std::list<Boundary*> m_pBoundaryList;
-
+    BoundaryList m_BoundaryList;
 
 };
 

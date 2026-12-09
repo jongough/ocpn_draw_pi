@@ -47,15 +47,10 @@
 
 class ODPath;
 class ODPoint;
-class ODPointList;
 class wxFontEnumerator;
 
 class BoundaryPoint;
 //    List definitions for Point Manager Icons
-
-class markicon_bitmap_list_type;
-class markicon_key_list_type;
-class markicon_description_list_type;
 
 class PointMan
 {
@@ -77,7 +72,8 @@ class PointMan
       void DestroyODPoint(ODPoint *pRp, bool b_update_changeset = true);
       void ClearODPointFonts(void);
       //void ProcessIcons( ocpnStyle::Style* style );
-      void ProcessIcons( );
+      void ProcessIcons(void);
+      void ProcessOCPNIcons(void);
       void RemoveIcon(wxString key);
 
       bool DoesIconExist(const wxString & icon_key) const;
@@ -93,8 +89,7 @@ class PointMan
 
       bool AddODPoint(ODPoint *prp);
       bool RemoveODPoint(ODPoint *prp);
-      ODPointList *GetODPointList(void) { return m_pODPointList; }
-
+      ODPointList *GetODPointList(void) { return &m_ODPointList; };
       ODMarkIcon *ProcessIcon(wxBitmap pimage, const wxString & key, const wxString & description);
 
       wxArrayString     m_wxasFontFacenames;
@@ -109,6 +104,8 @@ class PointMan
 
       wxArrayString * FindAllPointsGUIDS ( wxString GUIDType, bool InLayer = false );
 
+      ODPointList m_ODPointList;
+
 protected:
 private:
     //void ProcessUserIcons( ocpnStyle::Style* style );
@@ -118,7 +115,6 @@ private:
     bool        DistancePointLine( double pLon, double pLat, double StartLon, double StartLat, double EndLon, double EndLat, double Distance );
     wxImage     LoadSVGIcon(wxString filename, unsigned int width, unsigned int height);
 
-    ODPointList *m_pODPointList;
     wxImageList *pmarkicon_image_list;        // Current wxImageList, updated on colorscheme change
     int         m_markicon_image_list_base_count;
     wxArrayPtrVoid  *m_pIconArray;
@@ -126,6 +122,8 @@ private:
     int         m_nGUID;
 
     wxArrayString   m_asFacenames;
+
+
 };
 
 #endif // POINTMAN_H

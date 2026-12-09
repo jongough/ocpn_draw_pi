@@ -56,6 +56,7 @@
 #include "TextPoint.h"
 #include <wx/window.h>
 #include <wx/clipbrd.h>
+//#include <list>
 
 ODEventHandler::ODEventHandler(ocpn_draw_pi *parent)
 {
@@ -178,9 +179,9 @@ void ODEventHandler::OnRolloverPopupTimerEvent( wxTimerEvent& event )
     if( !g_pRolloverPathSeg && !g_pRolloverPoint) {
         //    Get a list of all selectable sgements, and search for the first visible segment as the rollover target.
         ODSelectableItemList SelList = g_pODSelect->FindSelectionList( g_ocpn_draw_pi->m_cursor_lat, g_ocpn_draw_pi->m_cursor_lon, SELTYPE_PATHSEGMENT | SELTYPE_PIL );
-        wxODSelectableItemListNode *node_ODPath = SelList.GetFirst();
+        std::list<ODSelectItem *>::iterator it = SelList.m_pSelectItem.begin();
 
-        if(node_ODPath) {
+        if(*it) {
 #ifndef __WXMSW__
 			l_locale = new wxString(wxSetlocale(LC_NUMERIC, NULL));
 #if wxCHECK_VERSION(3,0,0)
@@ -195,10 +196,9 @@ void ODEventHandler::OnRolloverPopupTimerEvent( wxTimerEvent& event )
             g_pODRolloverWin->Destroy();
             g_pODRolloverWin = NULL;
         }
-
-        while( node_ODPath ) {
-            ODSelectItem *pFindSel = node_ODPath->GetData();
-            ODPath *pp = (ODPath *) pFindSel->m_pData3;        //candidate
+        for(; it != SelList.m_pSelectItem.end(); ++it) {
+            ODSelectItem *pFindSel = *it;
+            ODPath *pp = (ODPath *)pFindSel->m_pData3;        //candidate
 
             if( pp && pp->IsVisible() ) {
                 g_pRolloverPathSeg = new ODSelectItem;
@@ -294,18 +294,16 @@ void ODEventHandler::OnRolloverPopupTimerEvent( wxTimerEvent& event )
 
                             // Compute and display cumulative distance from path start point to current
                             // leg end point.
+                            std::list<ODPoint *>::iterator it = pp->m_ODPointList.m_pODPoint.begin();
 
-                            if( segShow_point_a && segShow_point_a != pp->m_pODPointList->GetFirst()->GetData() ) {
-                                wxODPointListNode *node = (pp->m_pODPointList)->GetFirst()->GetNext();
+                            if( segShow_point_a && segShow_point_a != *it) {
                                 ODPoint *pop;
                                 float dist_to_endleg = 0;
                                 wxString t;
-
-                                while( node ) {
-                                    pop = node->GetData();
+                                for(++it; it != pp->m_ODPointList.m_pODPoint.end(); ++it) {
+                                    pop = *it;
                                     dist_to_endleg += pop->m_seg_len;
                                     if( pop->IsSame( segShow_point_a ) ) break;
-                                    node = node->GetNext();
                                 }
                                 s << _T(" (+") << g_ocpn_draw_pi->FormatDistanceAdaptive( dist_to_endleg ) << _T(")");
                             }
@@ -327,14 +325,12 @@ void ODEventHandler::OnRolloverPopupTimerEvent( wxTimerEvent& event )
                    // XXX endless loop
                    assert(false);
                 }
-            } else
-                node_ODPath = node_ODPath->GetNext();
+            }
         }
         if( !showRollover && !g_pRolloverPathSeg) {
             ODSelectableItemList SelList = g_pODSelect->FindSelectionList( g_ocpn_draw_pi->m_cursor_lat, g_ocpn_draw_pi->m_cursor_lon, SELTYPE_ODPOINT );
-            wxODSelectableItemListNode *node_ODPoint = SelList.GetFirst();
-
-            if(node_ODPoint) {
+            std::list<ODSelectItem *>::iterator it = SelList.m_pSelectItem.begin();
+            if(*it) {
 #ifndef __WXMSW__
                 l_locale = new wxString(wxSetlocale(LC_NUMERIC, NULL));
 #if wxCHECK_VERSION(3,0,0)
@@ -344,9 +340,8 @@ void ODEventHandler::OnRolloverPopupTimerEvent( wxTimerEvent& event )
 #endif
 #endif
             }
-
-            while( node_ODPoint ) {
-                ODSelectItem *pFindSel = node_ODPoint->GetData();
+            for(; it != SelList.m_pSelectItem.end(); ++it) {
+                ODSelectItem *pFindSel = *it;
                 ODPoint *pp = (ODPoint *) pFindSel->m_pData1;        //candidate
                 if( pp && pp->IsVisible() ) {
                     g_pRolloverPoint = new ODSelectItem();
@@ -432,7 +427,6 @@ void ODEventHandler::OnRolloverPopupTimerEvent( wxTimerEvent& event )
                         break;
                     }
                 }
-                node_ODPoint = node_ODPoint->GetNext();
             }
         }
     } else {
@@ -660,8 +654,8 @@ void ODEventHandler::PopupMenuHandler(wxCommandEvent& event )
         case ID_BOUNDARY_LIST_KEEP_MENU:
         case ID_BOUNDARY_LIST_DELETE_MENU: {
             Boundary *l_pBoundary = new Boundary();
-            g_pBoundaryList->Append( l_pBoundary );
-            g_pPathList->Append( l_pBoundary);
+            g_BoundaryList.m_pBoundaryList.push_back( l_pBoundary );
+            g_PathList.m_pODPathList.push_back( l_pBoundary);
             l_pBoundary->m_width = g_BoundaryLineWidth;
             l_pBoundary->m_style = g_BoundaryLineStyle;
 
@@ -753,7 +747,7 @@ void ODEventHandler::PopupMenuHandler(wxCommandEvent& event )
             g_ocpn_draw_pi->m_pCurrentCursor = g_ocpn_draw_pi->m_pCursorCross;
             break;
         case ID_EBL_MENU_VRM_MATCH_EBL_COLOUR: {
-            ODPoint *pFirstPoint = m_pEBL->m_pODPointList->GetFirst()->GetData();
+            ODPoint *pFirstPoint = m_pEBL->m_ODPointList.m_pODPoint.front();
             pFirstPoint->SetODPointRangeRingsColour( m_pEBL->GetCurrentColour() );
             break;
         }
@@ -769,7 +763,7 @@ void ODEventHandler::PopupMenuHandler(wxCommandEvent& event )
             break;
         case ID_PATH_MENU_REMPOINT: {
             dlg_return = wxID_YES;
-            if( m_pSelectedPath->m_pODPointList->GetCount() < 4 && m_pSelectedPath->m_sTypeString == wxT("Boundary")) {
+            if( m_pSelectedPath->m_ODPointList.m_pODPoint.size() < 4 && m_pSelectedPath->m_sTypeString == wxT("Boundary")) {
                 wxString sMessage(_("Removing this point will invalidate the Boundary, this is not allowed."));
                 wxString sCaption( _("OCPN Draw Remove ") );
                 wxString sType( wxS("") );
@@ -1080,7 +1074,7 @@ void ODEventHandler::PopupMenu( int popuptype )
                     MenuAppend( menuPath, ID_EBL_MENU_CENTRE_ON_BOAT_LATLON, _("Move start point to boat lat/lon") );
                 }
                 MenuAppend( menuPath, ID_EBL_MENU_PICK_NEW_START, _("Pick a new start point") );
-                ODPoint *pFirstPoint = m_pEBL->m_pODPointList->GetFirst()->GetData();
+                ODPoint *pFirstPoint = m_pEBL->m_ODPointList.m_pODPoint.front();
                 if(m_pEBL->GetCurrentColour() != pFirstPoint->GetODPointRangeRingsColour())
                     MenuAppend( menuPath, ID_EBL_MENU_VRM_MATCH_EBL_COLOUR, _("Match VRM colour to EBL colour"));
             } else if(m_pSelectedPath->m_sTypeString == wxT("PIL")) {
@@ -1559,10 +1553,8 @@ wxString ODEventHandler::GetLayerName( int id )
 {
     wxString name( _T("unknown layer") );
     if( id <= 0 ) return ( name );
-    ODLayerList::iterator it;
-    int index = 0;
-    for( it = ( *g_pLayerList ).begin(); it != ( *g_pLayerList ).end(); ++it, ++index ) {
-        ODLayer *lay = (ODLayer *) ( *it );
+    for(std::list<ODLayer *>::iterator it = g_pLayerList.m_pODLayerList.begin(); it != g_pLayerList.m_pODLayerList.end(); ++it) {
+        ODLayer *lay = *it;
         if( lay->m_LayerID == id ) return ( lay->m_LayerName );
     }
     return ( name );

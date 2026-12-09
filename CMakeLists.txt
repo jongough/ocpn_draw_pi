@@ -23,7 +23,7 @@
 # - xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,
 # - xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 # -----------------------------------------------------------------------------
-# Frontend2 Author: Jon Gough Testplugn(TP) v1.0.351.0 19/10/2025 DD/MM/YYYY
+# Frontend2 Author: Jon Gough Testplugn(TP) v1.0.367.0 24/10/2026 DD/MM/YYYY
 # format buildCI:yes provideODAPI:yes validateJSON:yes
 # ---------------------------------------------------------------------------
 # -- When changing this file do NOT change the order of the sections. -- Make
@@ -68,10 +68,10 @@ set(PACKAGE_CONTACT "Jon Gough")
 set(PACKAGE "ocpn_draw")
 
 set(VERSION_MAJOR "1")
-set(VERSION_MINOR "10")
-set(VERSION_PATCH "0")
-set(VERSION_TWEAK "0")
-set(VERSION_DATE "12/11/2025") # DD/MM/YYYY format
+set(VERSION_MINOR "11")
+set(VERSION_PATCH "2")
+set(VERSION_TWEAK "1")
+set(VERSION_DATE "10/11/2026") # DD/MM/YYYY format
 set(OCPN_MIN_VERSION "ov50")
 set(OCPN_API_VERSION_MAJOR "1")
 set(OCPN_API_VERSION_MINOR "18")
@@ -82,7 +82,7 @@ message(
   STATUS
     "${CMLOC}OD Version: ${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${VERSION_TWEAK}"
 )
-message(
+message(USE_GL
   STATUS
     "${CMLOC}OD API Version: ${OD_API_VERSION_MAJOR}.${OD_API_VERSION_MINOR}"
 )
@@ -150,6 +150,8 @@ project(${PACKAGE})
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 # ========================================================
+add_compile_definitions(OCPN_API_VERSION_MAJOR=${OCPN_API_VERSION_MAJOR})
+add_compile_definitions(OCPN_API_VERSION_MINOR=${OCPN_API_VERSION_MINOR})
 
 include("PluginSetup")
 
@@ -407,7 +409,7 @@ if (NOT OCPN_FLATPAK_CONFIG)
     target_link_libraries(${PACKAGE_NAME} windows::headers)
   endif (WIN32)
 
-  add_subdirectory(opencpn-libs/api-18)
+  add_subdirectory(opencpn-libs/api-${OCPN_API_VERSION_MINOR})
   target_link_libraries(${PACKAGE_NAME} ocpn::api)
 
   add_subdirectory(opencpn-libs/tinyxml)
