@@ -36,12 +36,12 @@ ODicons::ODicons()
 {
     m_dScaleFactor = 1.0;
     m_dToolScaleFactor = GetOCPNGUIToolScaleFactor_PlugIn();
-    if(m_dToolScaleFactor <= 0.0) m_dToolScaleFactor = 1.0;
+    if(m_dToolScaleFactor == 0.0) m_dToolScaleFactor = 1.0;
     if (g_IconDisplayScaleFactor == 0)
       g_IconDisplayScaleFactor = 16;
     m_dToolIconScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
     m_dToolScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
-    m_dToolScaleFactor = m_dToolScaleFactor;
+    m_dImageRefSize = m_dToolScaleFactor;
     wxLogMessage(wxT("ocpn_draw_pi ToolBarIconRefSize: %d"), m_dToolScaleFactor);
 
     m_bUpdateIcons = false;
@@ -115,6 +115,7 @@ void ODicons::initialize_images(void)
     if(m_dToolScaleFactor <= 0.0) m_dToolScaleFactor = 1.0;
     m_dToolIconScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
     m_dToolScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
+    m_dImageRefSize = m_dToolScaleFactor;
 
 #ifdef ODraw_USE_MUI
     m_FileName.SetFullName(wxT("ODManager_MUI.svg"));
@@ -299,8 +300,8 @@ void ODicons::initialize_images(void)
 #ifdef ODraw_USE_SVG
 wxBitmap ODicons::LoadSVG( const wxString filename, unsigned int width, unsigned int height)
 {
-    if( width == UINT_MAX ) width = m_dToolScaleFactor;
-    if( height == UINT_MAX ) height = m_dToolScaleFactor;
+    if( width == UINT_MAX ) width = m_dImageRefSize;
+    if( height == UINT_MAX ) height = m_dImageRefSize;
 
     wxString s = _("ocpn_draw_pi LoadSVG");
     wxLogMessage( wxT("%s: filename: %s,  width: %u, height: %u"), s.c_str(), filename, width, height);
