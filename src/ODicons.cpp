@@ -406,7 +406,7 @@ bool ODicons::SetScaleFactor()
 {
     if(m_dScaleFactor != GetOCPNGUIToolScaleFactor_PlugIn()) {
         m_dScaleFactor = GetOCPNGUIToolScaleFactor_PlugIn();
-        if(m_dScaleFactor <= 0.0) m_dScaleFactor = 1.0;
+        if(m_dScaleFactor == 0.0) m_dScaleFactor = 1.0;
         wxString sLogMessage;
         sLogMessage.append(wxT("ODicons: m_dScaleFactor: "));
         sLogMessage<<(m_dScaleFactor);
