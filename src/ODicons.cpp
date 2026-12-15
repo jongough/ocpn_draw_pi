@@ -36,6 +36,7 @@ ODicons::ODicons()
 {
     m_dScaleFactor = 1.0;
     m_dToolScaleFactor = GetOCPNGUIToolScaleFactor_PlugIn();
+    if(m_dToolScaleFactor <= 0.0) m_dToolScaleFactor = 1.0;
     if (g_IconDisplayScaleFactor == 0)
       g_IconDisplayScaleFactor = 16;
     m_dToolIconScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;

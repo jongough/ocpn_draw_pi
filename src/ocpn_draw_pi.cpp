@@ -519,7 +519,7 @@ int ocpn_draw_pi::Init(void) {
   g_parent_window = m_parent_window;
 
   g_dOCPN_DisplayScaleFactor = OCPN_GetDisplayContentScaleFactor();
-  if (g_dOCPN_DisplayScaleFactor == 0) g_dOCPN_DisplayScaleFactor = 1;
+  if (g_dOCPN_DisplayScaleFactor == 0.0) g_dOCPN_DisplayScaleFactor = 1.0;
 
 #ifdef __WXMSW__
   g_dOCPN_DisplayScaleFactor *= 1.0 / OCPN_GetWinDIPScaleFactor();
