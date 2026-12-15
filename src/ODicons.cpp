@@ -42,7 +42,7 @@ ODicons::ODicons()
     m_dToolIconScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
     m_dToolScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
     m_dImageRefSize = m_dToolScaleFactor;
-    wxLogMessage(wxT("ocpn_draw_pi ToolBarIconRefSize: %d"), m_dToolScaleFactor);
+    wxLogMessage(wxT("ocpn_draw_pi ToolBarIconRefSize: %d"), m_dImageRefSize);
 
     m_bUpdateIcons = false;
     m_bScaleIcons = false;
@@ -100,7 +100,7 @@ void ODicons::initialize_properties_image(void)
         int ret = OCPNMessageBox_PlugIn( NULL, _("Failed to load all OCPN Draw Plugin icons, check OCPN log for details"), _("OpenCPN Alert"), wxOK );
     } else {
         CreateSchemeIcons();
-        ScaleIcons();
+        //ScaleIcons();
     }
 }
 
