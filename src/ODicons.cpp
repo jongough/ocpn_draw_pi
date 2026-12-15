@@ -411,8 +411,8 @@ bool ODicons::SetScaleFactor()
         sLogMessage.append(wxT("ODicons: m_dScaleFactor: "));
         sLogMessage<<(m_dScaleFactor);
         wxLogMessage(sLogMessage);
-
-        m_dScaleFactor /= g_dOCPN_DisplayScaleFactor;
+        if(g_dOCPN_DisplayScaleFactor != 0.0)
+            m_dScaleFactor /= g_dOCPN_DisplayScaleFactor;
         return true;
     }
     return false;
