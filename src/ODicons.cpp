@@ -293,7 +293,7 @@ void ODicons::initialize_images(void)
         int ret = OCPNMessageBox_PlugIn( NULL, _("Failed to load all OCPN Draw Plugin icons, check OCPN log for details"), _("OpenCPN Alert"), wxOK );
     } else {
         CreateSchemeIcons();
-        ScaleIcons();
+        //ScaleIcons();
     }
 }
 
