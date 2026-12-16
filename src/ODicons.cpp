@@ -343,6 +343,7 @@ wxBitmap ODicons::ScaleIcon( wxBitmap bitmap, double sf )
 }
 bool ODicons::ScaleIcons()
 {
+//#ifndef __OCPN__ANDROID__
 // return false;
     if(!SetScaleFactor() && !m_bScaleIcons) return false;
 
@@ -396,6 +397,7 @@ bool ODicons::ScaleIcons()
     m_bm_ocpn_draw_pil_grey = ScaleIcon( m_bm_ocpn_draw_pil_grey, m_dScaleFactor );
 
 #endif // OD_USE_SVG
+//#endif // __OCPN__ANDROID__
 
     CreateSchemeIcons();
 
