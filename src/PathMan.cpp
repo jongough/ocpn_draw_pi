@@ -120,7 +120,7 @@ bool PathMan::DeletePath( ODPath *pPath )
 
         // walk the path, tentatively deleting/marking points used only by this path
         std::list<ODPoint *>::iterator it1;
-        for(std::list<ODPoint *>::iterator it = pPath->m_ODPointList.m_pODPoint.begin(); it != pPath->m_ODPointList.m_pODPoint.end(); ++it) {
+        for(std::list<ODPoint *>::iterator it = pPath->m_ODPointList.m_pODPoint.begin(); it != pPath->m_ODPointList.m_pODPoint.end(); ) {
             ODPoint *podp = *it;
             it1 = it;
             ++it1;

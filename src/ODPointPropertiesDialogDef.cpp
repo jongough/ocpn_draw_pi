@@ -211,7 +211,7 @@ bool ODPointPropertiesDialogDef::Create( wxWindow* parent, wxWindowID id, const 
 	m_SizerPointRangeGrid->Add( m_staticTextRangeRingColours, 0, wxALIGN_CENTER_VERTICAL|wxALL, 2 );
 
 	m_colourPickerRangeRingsColour = new ODColourPickerCtrl( m_scrolledWindowBasicProperties, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
-	m_SizerPointRangeGrid->Add( m_colourPickerRangeRingsColour, 0, wxALIGN_RIGHT|wxALL|wxEXPAND, 0 );
+	m_SizerPointRangeGrid->Add( m_colourPickerRangeRingsColour, 0, wxALIGN_RIGHT|wxALL, 0 );
 
 	m_staticTextRangeRingWidth = new wxStaticText( m_scrolledWindowBasicProperties, wxID_ANY, _("Range Ring Line Width"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticTextRangeRingWidth->Wrap( -1 );
@@ -357,14 +357,14 @@ bool ODPointPropertiesDialogDef::Create( wxWindow* parent, wxWindowID id, const 
 	m_fgSizerTextProperties->Add( m_staticTextColour, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
 
 	m_colourPickerText = new ODColourPickerCtrl( m_panelDisplayText, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
-	m_fgSizerTextProperties->Add( m_colourPickerText, 0, wxALIGN_RIGHT|wxALL|wxEXPAND, 5 );
+	m_fgSizerTextProperties->Add( m_colourPickerText, 0, wxALIGN_RIGHT|wxALL, 5 );
 
 	m_staticTextBackgroundColour = new wxStaticText( m_panelDisplayText, wxID_ANY, _("Background Colour"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticTextBackgroundColour->Wrap( -1 );
 	m_fgSizerTextProperties->Add( m_staticTextBackgroundColour, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5 );
 
 	m_colourPickerBackgroundColour = new ODColourPickerCtrl( m_panelDisplayText, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW|0 );
-	m_fgSizerTextProperties->Add( m_colourPickerBackgroundColour, 0, wxALIGN_RIGHT|wxALL|wxEXPAND, 5 );
+	m_fgSizerTextProperties->Add( m_colourPickerBackgroundColour, 0, wxALIGN_RIGHT|wxALL, 5 );
 
 	m_staticTextBackgroundTransparency = new wxStaticText( m_panelDisplayText, wxID_ANY, _("Background Transparency"), wxDefaultPosition, wxDefaultSize, 0 );
 	m_staticTextBackgroundTransparency->Wrap( -1 );
