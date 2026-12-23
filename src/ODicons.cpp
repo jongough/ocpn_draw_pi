@@ -36,12 +36,13 @@ ODicons::ODicons()
 {
     m_dScaleFactor = 1.0;
     m_dToolScaleFactor = GetOCPNGUIToolScaleFactor_PlugIn();
+    if(m_dToolScaleFactor == 0.0) m_dToolScaleFactor = 1.0;
     if (g_IconDisplayScaleFactor == 0)
       g_IconDisplayScaleFactor = 16;
     m_dToolIconScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
     m_dToolScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
-    m_dToolScaleFactor = m_dToolScaleFactor;
-    wxLogMessage(wxT("ocpn_draw_pi ToolBarIconRefSize: %d"), m_dToolScaleFactor);
+    m_dImageRefSize = m_dToolScaleFactor;
+    wxLogMessage(wxT("ocpn_draw_pi ToolBarIconRefSize: %d"), m_dImageRefSize);
 
     m_bUpdateIcons = false;
     m_bScaleIcons = false;
@@ -111,8 +112,10 @@ void ODicons::initialize_images(void)
     // Reload scaling constants to pick up global changes
     // and local config file
     m_dToolScaleFactor = GetOCPNGUIToolScaleFactor_PlugIn();
+    if(m_dToolScaleFactor <= 0.0) m_dToolScaleFactor = 1.0;
     m_dToolIconScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
     m_dToolScaleFactor = g_IconDisplayScaleFactor * m_dToolScaleFactor;
+    m_dImageRefSize = m_dToolScaleFactor;
 
 #ifdef ODraw_USE_MUI
     m_FileName.SetFullName(wxT("ODManager_MUI.svg"));
@@ -297,8 +300,8 @@ void ODicons::initialize_images(void)
 #ifdef ODraw_USE_SVG
 wxBitmap ODicons::LoadSVG( const wxString filename, unsigned int width, unsigned int height)
 {
-    if( width == UINT_MAX ) width = m_dToolScaleFactor;
-    if( height == UINT_MAX ) height = m_dToolScaleFactor;
+    if( width == UINT_MAX ) width = m_dImageRefSize;
+    if( height == UINT_MAX ) height = m_dImageRefSize;
 
     wxString s = _("ocpn_draw_pi LoadSVG");
     wxLogMessage( wxT("%s: filename: %s,  width: %u, height: %u"), s.c_str(), filename, width, height);
@@ -340,6 +343,7 @@ wxBitmap ODicons::ScaleIcon( wxBitmap bitmap, double sf )
 }
 bool ODicons::ScaleIcons()
 {
+//#ifndef __OCPN__ANDROID__
 // return false;
     if(!SetScaleFactor() && !m_bScaleIcons) return false;
 
@@ -393,6 +397,7 @@ bool ODicons::ScaleIcons()
     m_bm_ocpn_draw_pil_grey = ScaleIcon( m_bm_ocpn_draw_pil_grey, m_dScaleFactor );
 
 #endif // OD_USE_SVG
+//#endif // __OCPN__ANDROID__
 
     CreateSchemeIcons();
 
@@ -403,12 +408,13 @@ bool ODicons::SetScaleFactor()
 {
     if(m_dScaleFactor != GetOCPNGUIToolScaleFactor_PlugIn()) {
         m_dScaleFactor = GetOCPNGUIToolScaleFactor_PlugIn();
+        if(m_dScaleFactor == 0.0) m_dScaleFactor = 1.0;
         wxString sLogMessage;
         sLogMessage.append(wxT("ODicons: m_dScaleFactor: "));
         sLogMessage<<(m_dScaleFactor);
         wxLogMessage(sLogMessage);
-
-        m_dScaleFactor /= g_dOCPN_DisplayScaleFactor;
+        if(g_dOCPN_DisplayScaleFactor != 0.0)
+            m_dScaleFactor /= g_dOCPN_DisplayScaleFactor;
         return true;
     }
     return false;

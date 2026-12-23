@@ -165,9 +165,9 @@ void ODEventHandler::OnODTimer( wxTimerEvent& event )
 
 void ODEventHandler::OnRolloverPopupTimerEvent( wxTimerEvent& event )
 {
-    #ifdef __OCPN__ANDROID__
+#ifdef __OCPN__ANDROID__
     return;
-    #endif
+#endif
 
 #ifndef __WXMSW__
     wxString *l_locale = NULL;
@@ -251,10 +251,12 @@ void ODEventHandler::OnRolloverPopupTimerEvent( wxTimerEvent& event )
 
                     if(pp->m_sTypeString != wxT("Guard Zone")) {
                         if(pp->m_sTypeString != _T("PIL")) {
-                            s << _("Total Length: ") << g_ocpn_draw_pi->FormatDistanceAdaptive( pp->m_path_length)
-                            << _T("\n") << _("Leg: from ") << segShow_point_a->GetName()
-                            << _(" to ") << segShow_point_b->GetName()
-                            << _T("\n");
+                            if(segShow_point_a && segShow_point_b) {
+                                s << _("Total Length: ") << g_ocpn_draw_pi->FormatDistanceAdaptive( pp->m_path_length)
+                                << _T("\n") << _("Leg: from ") << segShow_point_a->GetName()
+                                << _(" to ") << segShow_point_b->GetName()
+                                << _T("\n");
+                            }
                         } else {
                             PIL *l_pPIL = (PIL *)pp;
                             std::list<PILLINE>::iterator it = l_pPIL->m_PilLineList.begin();

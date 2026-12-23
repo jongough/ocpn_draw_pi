@@ -413,7 +413,7 @@ ocpn_draw_pi::ocpn_draw_pi(void* ppimgr) : opencpn_plugin_118(ppimgr) {
   g_pLayerDir->Append(wxT("Layers"));
   appendOSDirSlash(g_pLayerDir);
 
-  m_pODicons = new ODicons();
+//  m_pODicons = new ODicons();
   //    m_pODicons->initialize_images();
 
   m_bRecreateConfig = false;
@@ -519,6 +519,7 @@ int ocpn_draw_pi::Init(void) {
   g_parent_window = m_parent_window;
 
   g_dOCPN_DisplayScaleFactor = OCPN_GetDisplayContentScaleFactor();
+  if (g_dOCPN_DisplayScaleFactor == 0.0) g_dOCPN_DisplayScaleFactor = 1.0;
 
 #ifdef __WXMSW__
   g_dOCPN_DisplayScaleFactor *= 1.0 / OCPN_GetWinDIPScaleFactor();
@@ -537,6 +538,7 @@ int ocpn_draw_pi::Init(void) {
 
   LoadConfig();
 
+  m_pODicons = new ODicons();
   m_pODicons->initialize_images();
 
   g_pODConfig->LateInit();

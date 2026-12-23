@@ -199,7 +199,7 @@
                         <property name="border">5</property>
                         <property name="flag">wxEXPAND</property>
                         <property name="proportion">1</property>
-                        <object class="wxFlexGridSizer" expanded="true">
+                        <object class="wxFlexGridSizer" expanded="false">
                           <property name="cols">2</property>
                           <property name="flexible_direction">wxBOTH</property>
                           <property name="growablecols">0,1</property>
@@ -537,11 +537,11 @@
                               <event name="OnCheckBox">OnShowLayersClicked</event>
                             </object>
                           </object>
-                          <object class="sizeritem" expanded="true">
+                          <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
                             <property name="flag">wxALL</property>
                             <property name="proportion">0</property>
-                            <object class="wxCheckBox" expanded="true">
+                            <object class="wxCheckBox" expanded="false">
                               <property name="BottomDockable">1</property>
                               <property name="LeftDockable">1</property>
                               <property name="RightDockable">1</property>
@@ -984,11 +984,11 @@
                               <property name="window_style"></property>
                             </object>
                           </object>
-                          <object class="sizeritem" expanded="true">
+                          <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
                             <property name="flag">wxALL</property>
                             <property name="proportion">0</property>
-                            <object class="wxStaticText" expanded="true">
+                            <object class="wxStaticText" expanded="false">
                               <property name="BottomDockable">1</property>
                               <property name="LeftDockable">1</property>
                               <property name="RightDockable">1</property>
@@ -1046,11 +1046,11 @@
                               <property name="wrap">-1</property>
                             </object>
                           </object>
-                          <object class="sizeritem" expanded="true">
+                          <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
                             <property name="flag">wxALL|wxEXPAND</property>
                             <property name="proportion">0</property>
-                            <object class="wxSlider" expanded="true">
+                            <object class="wxSlider" expanded="false">
                               <property name="BottomDockable">1</property>
                               <property name="LeftDockable">1</property>
                               <property name="RightDockable">1</property>
@@ -1239,11 +1239,11 @@
                               <property name="window_style"></property>
                             </object>
                           </object>
-                          <object class="sizeritem" expanded="true">
+                          <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
                             <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_LEFT|wxALL</property>
                             <property name="proportion">0</property>
-                            <object class="wxCheckBox" expanded="true">
+                            <object class="wxCheckBox" expanded="false">
                               <property name="BottomDockable">1</property>
                               <property name="LeftDockable">1</property>
                               <property name="RightDockable">1</property>
@@ -1309,11 +1309,11 @@
                     </object>
                   </object>
                 </object>
-                <object class="notebookpage" expanded="false">
+                <object class="notebookpage" expanded="true">
                   <property name="bitmap"></property>
                   <property name="label">Boundary</property>
                   <property name="select">1</property>
-                  <object class="wxScrolledWindow" expanded="false">
+                  <object class="wxScrolledWindow" expanded="true">
                     <property name="BottomDockable">1</property>
                     <property name="LeftDockable">1</property>
                     <property name="RightDockable">1</property>
@@ -1367,7 +1367,7 @@
                     <property name="window_extra_style"></property>
                     <property name="window_name"></property>
                     <property name="window_style">wxTAB_TRAVERSAL|wxVSCROLL</property>
-                    <object class="wxFlexGridSizer" expanded="false">
+                    <object class="wxFlexGridSizer" expanded="true">
                       <property name="cols">1</property>
                       <property name="flexible_direction">wxVERTICAL</property>
                       <property name="growablecols"></property>
@@ -2451,7 +2451,7 @@
                           </object>
                         </object>
                       </object>
-                      <object class="sizeritem" expanded="false">
+                      <object class="sizeritem" expanded="true">
                         <property name="border">5</property>
                         <property name="flag">wxEXPAND</property>
                         <property name="proportion">1</property>
@@ -3339,7 +3339,7 @@
                               <property name="vgap">0</property>
                               <object class="sizeritem" expanded="false">
                                 <property name="border">5</property>
-                                <property name="flag">wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                                <property name="flag">wxALIGN_RIGHT|wxALL</property>
                                 <property name="proportion">0</property>
                                 <object class="wxStaticText" expanded="false">
                                   <property name="BottomDockable">1</property>
@@ -3559,7 +3559,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxChoice" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -3813,7 +3813,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxChoice" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -3940,7 +3940,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxBitmapButton" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -4076,7 +4076,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxChoice" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -4203,7 +4203,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxChoice" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -4271,11 +4271,11 @@
                     </object>
                   </object>
                 </object>
-                <object class="notebookpage" expanded="false">
+                <object class="notebookpage" expanded="true">
                   <property name="bitmap"></property>
                   <property name="label">Text Point</property>
                   <property name="select">0</property>
-                  <object class="wxScrolledWindow" expanded="false">
+                  <object class="wxScrolledWindow" expanded="true">
                     <property name="BottomDockable">1</property>
                     <property name="LeftDockable">1</property>
                     <property name="RightDockable">1</property>
@@ -4329,7 +4329,7 @@
                     <property name="window_extra_style"></property>
                     <property name="window_name"></property>
                     <property name="window_style">wxTAB_TRAVERSAL|wxVSCROLL</property>
-                    <object class="wxFlexGridSizer" expanded="false">
+                    <object class="wxFlexGridSizer" expanded="true">
                       <property name="cols">1</property>
                       <property name="flexible_direction">wxBOTH</property>
                       <property name="growablecols">0</property>
@@ -5630,7 +5630,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxButton" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -5708,11 +5708,11 @@
                     </object>
                   </object>
                 </object>
-                <object class="notebookpage" expanded="false">
+                <object class="notebookpage" expanded="true">
                   <property name="bitmap"></property>
                   <property name="label">Path</property>
                   <property name="select">0</property>
-                  <object class="wxScrolledWindow" expanded="false">
+                  <object class="wxScrolledWindow" expanded="true">
                     <property name="BottomDockable">1</property>
                     <property name="LeftDockable">1</property>
                     <property name="RightDockable">1</property>
@@ -5766,7 +5766,7 @@
                     <property name="window_extra_style"></property>
                     <property name="window_name"></property>
                     <property name="window_style">wxVSCROLL</property>
-                    <object class="wxFlexGridSizer" expanded="false">
+                    <object class="wxFlexGridSizer" expanded="true">
                       <property name="cols">4</property>
                       <property name="flexible_direction">wxBOTH</property>
                       <property name="growablecols"></property>
@@ -6307,11 +6307,11 @@
                     </object>
                   </object>
                 </object>
-                <object class="notebookpage" expanded="false">
+                <object class="notebookpage" expanded="true">
                   <property name="bitmap"></property>
                   <property name="label">EBL</property>
                   <property name="select">0</property>
-                  <object class="wxScrolledWindow" expanded="false">
+                  <object class="wxScrolledWindow" expanded="true">
                     <property name="BottomDockable">1</property>
                     <property name="LeftDockable">1</property>
                     <property name="RightDockable">1</property>
@@ -6365,7 +6365,7 @@
                     <property name="window_extra_style"></property>
                     <property name="window_name"></property>
                     <property name="window_style">wxTAB_TRAVERSAL|wxVSCROLL</property>
-                    <object class="wxFlexGridSizer" expanded="false">
+                    <object class="wxFlexGridSizer" expanded="true">
                       <property name="cols">2</property>
                       <property name="flexible_direction">wxBOTH</property>
                       <property name="growablecols">0,1</property>
@@ -7724,11 +7724,11 @@
                     </object>
                   </object>
                 </object>
-                <object class="notebookpage" expanded="false">
+                <object class="notebookpage" expanded="true">
                   <property name="bitmap"></property>
                   <property name="label">DR</property>
                   <property name="select">0</property>
-                  <object class="wxScrolledWindow" expanded="false">
+                  <object class="wxScrolledWindow" expanded="true">
                     <property name="BottomDockable">1</property>
                     <property name="LeftDockable">1</property>
                     <property name="RightDockable">1</property>
@@ -7782,7 +7782,7 @@
                     <property name="window_extra_style"></property>
                     <property name="window_name"></property>
                     <property name="window_style">wxTAB_TRAVERSAL|wxVSCROLL</property>
-                    <object class="wxFlexGridSizer" expanded="false">
+                    <object class="wxFlexGridSizer" expanded="true">
                       <property name="cols">1</property>
                       <property name="flexible_direction">wxBOTH</property>
                       <property name="growablecols"></property>
@@ -8931,7 +8931,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxRadioBox" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -9267,11 +9267,11 @@
                     </object>
                   </object>
                 </object>
-                <object class="notebookpage" expanded="false">
+                <object class="notebookpage" expanded="true">
                   <property name="bitmap"></property>
                   <property name="label">DR Point</property>
                   <property name="select">0</property>
-                  <object class="wxScrolledWindow" expanded="false">
+                  <object class="wxScrolledWindow" expanded="true">
                     <property name="BottomDockable">1</property>
                     <property name="LeftDockable">1</property>
                     <property name="RightDockable">1</property>
@@ -9325,12 +9325,12 @@
                     <property name="window_extra_style"></property>
                     <property name="window_name"></property>
                     <property name="window_style">wxTAB_TRAVERSAL|wxVSCROLL</property>
-                    <object class="wxBoxSizer" expanded="false">
+                    <object class="wxBoxSizer" expanded="true">
                       <property name="minimum_size"></property>
                       <property name="name">m_bSizerDRP</property>
                       <property name="orient">wxVERTICAL</property>
                       <property name="permission">protected</property>
-                      <object class="sizeritem" expanded="false">
+                      <object class="sizeritem" expanded="true">
                         <property name="border">5</property>
                         <property name="flag">wxEXPAND</property>
                         <property name="proportion">0</property>
@@ -9613,7 +9613,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxChoice" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -9740,7 +9740,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxTextCtrl" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -9867,7 +9867,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxChoice" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -10130,7 +10130,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxChoice" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -10257,7 +10257,7 @@
                           </object>
                           <object class="sizeritem" expanded="false">
                             <property name="border">5</property>
-                            <property name="flag">wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                            <property name="flag">wxALIGN_RIGHT|wxALL</property>
                             <property name="proportion">0</property>
                             <object class="wxChoice" expanded="false">
                               <property name="BottomDockable">1</property>
@@ -10395,11 +10395,11 @@
                       <property name="permission">protected</property>
                       <property name="rows">0</property>
                       <property name="vgap">0</property>
-                      <object class="sizeritem" expanded="false">
+                      <object class="sizeritem" expanded="true">
                         <property name="border">5</property>
                         <property name="flag">wxEXPAND</property>
                         <property name="proportion">1</property>
-                        <object class="wxFlexGridSizer" expanded="false">
+                        <object class="wxFlexGridSizer" expanded="true">
                           <property name="cols">1</property>
                           <property name="flexible_direction">wxBOTH</property>
                           <property name="growablecols">0</property>
@@ -10619,7 +10619,7 @@
                               </object>
                               <object class="sizeritem" expanded="false">
                                 <property name="border">5</property>
-                                <property name="flag">wxALIGN_RIGHT|wxALL|wxEXPAND</property>
+                                <property name="flag">wxALIGN_RIGHT|wxALL</property>
                                 <property name="proportion">1</property>
                                 <object class="wxBitmapComboBox" expanded="false">
                                   <property name="BottomDockable">1</property>
@@ -10687,7 +10687,7 @@
                           </object>
                         </object>
                       </object>
-                      <object class="sizeritem" expanded="false">
+                      <object class="sizeritem" expanded="true">
                         <property name="border">5</property>
                         <property name="flag">wxEXPAND</property>
                         <property name="proportion">1</property>
@@ -11631,7 +11631,7 @@
                           </object>
                         </object>
                       </object>
-                      <object class="sizeritem" expanded="false">
+                      <object class="sizeritem" expanded="true">
                         <property name="border">5</property>
                         <property name="flag">wxEXPAND</property>
                         <property name="proportion">1</property>
@@ -11849,7 +11849,7 @@
                           </object>
                         </object>
                       </object>
-                      <object class="sizeritem" expanded="false">
+                      <object class="sizeritem" expanded="true">
                         <property name="border">5</property>
                         <property name="flag">wxEXPAND</property>
                         <property name="proportion">1</property>
@@ -14220,11 +14220,11 @@
                     </object>
                   </object>
                 </object>
-                <object class="notebookpage" expanded="false">
+                <object class="notebookpage" expanded="true">
                   <property name="bitmap"></property>
                   <property name="label">About</property>
                   <property name="select">0</property>
-                  <object class="wxScrolledWindow" expanded="false">
+                  <object class="wxScrolledWindow" expanded="true">
                     <property name="BottomDockable">1</property>
                     <property name="LeftDockable">1</property>
                     <property name="RightDockable">1</property>
@@ -14278,7 +14278,7 @@
                     <property name="window_extra_style"></property>
                     <property name="window_name"></property>
                     <property name="window_style">wxTAB_TRAVERSAL|wxVSCROLL</property>
-                    <object class="wxBoxSizer" expanded="false">
+                    <object class="wxBoxSizer" expanded="true">
                       <property name="minimum_size"></property>
                       <property name="name">m_bSizerAbout</property>
                       <property name="orient">wxVERTICAL</property>
@@ -15902,7 +15902,7 @@
                           <property name="wrap">-1</property>
                         </object>
                       </object>
-                      <object class="sizeritem" expanded="false">
+                      <object class="sizeritem" expanded="true">
                         <property name="border">5</property>
                         <property name="flag">wxEXPAND</property>
                         <property name="proportion">0</property>
@@ -16496,11 +16496,11 @@
                     </object>
                   </object>
                 </object>
-                <object class="notebookpage" expanded="false">
+                <object class="notebookpage" expanded="true">
                   <property name="bitmap"></property>
                   <property name="label">Help</property>
                   <property name="select">0</property>
-                  <object class="wxScrolledWindow" expanded="false">
+                  <object class="wxScrolledWindow" expanded="true">
                     <property name="BottomDockable">1</property>
                     <property name="LeftDockable">1</property>
                     <property name="RightDockable">1</property>
@@ -16873,7 +16873,7 @@
             <property name="permission">none</property>
             <object class="sizeritem" expanded="true">
               <property name="border">5</property>
-              <property name="flag">wxALIGN_RIGHT|wxEXPAND</property>
+              <property name="flag">wxALIGN_RIGHT</property>
               <property name="proportion">1</property>
               <object class="wxBoxSizer" expanded="true">
                 <property name="minimum_size"></property>
